@@ -8,7 +8,6 @@ import { MotionConfig } from "motion/react";
 import Header from "./components/Header";
 import HeroSection from "./components/HeroSection";
 import CapabilitiesSection from "./components/CapabilitiesSection";
-import WorkflowSection from "./components/WorkflowSection";
 import PersonalAiSection from "./components/PersonalAiSection";
 import ContactFooter from "./components/ContactFooter";
 import AdminDashboard from "./components/AdminDashboard";
@@ -19,106 +18,111 @@ import {
   type ServiceRecord,
   type SiteConfigData,
 } from "./data/siteData";
-import { fetchPublicSiteState } from "./lib/siteService";
+import { fetchPublicSiteState } from "./lib/api";
+import { resolveAssetUrl } from "./lib/assets";
+import { normalizeWhatsappNumber } from "./lib/whatsapp";
 
-function isAdminRoute(pathname: string): boolean {
-  return /^\/(admin|dashboard)(\/.*)?$/i.test(pathname);
+function normalizeServices(services: ServiceRecord[]) {
+  return services
+    .map((service) => ({
+      ...service,
+      title: service.title?.trim() ?? "",
+      description: service.description?.trim() ?? "",
+      iconName: service.iconName?.trim() || "Code2",
+    }))
+    .filter((service) => service.title && service.description);
+}
+
+function normalizeSiteConfig(config: SiteConfigData): SiteConfigData {
+  const clean = (value: unknown, fallback: string) =>
+    typeof value === "string" && value.trim() ? value.trim() : fallback;
+  const defaultWhatsApp = normalizeWhatsappNumber(DEFAULT_SITE_CONFIG.contact.whatsapp);
+
+  return {
+    ...DEFAULT_SITE_CONFIG,
+    ...config,
+    hero: {
+      ...DEFAULT_SITE_CONFIG.hero,
+      ...config.hero,
+      name: clean(config.hero?.name, DEFAULT_SITE_CONFIG.hero.name),
+      title: clean(config.hero?.title, DEFAULT_SITE_CONFIG.hero.title),
+      subtitle: clean(config.hero?.subtitle, DEFAULT_SITE_CONFIG.hero.subtitle),
+      profileImage: resolveAssetUrl(config.hero?.profileImage),
+    },
+    contact: {
+      ...DEFAULT_SITE_CONFIG.contact,
+      ...config.contact,
+      email: clean(config.contact?.email, DEFAULT_SITE_CONFIG.contact.email),
+      whatsapp: normalizeWhatsappNumber(config.contact?.whatsapp) || defaultWhatsApp,
+      linkedin: clean(config.contact?.linkedin, DEFAULT_SITE_CONFIG.contact.linkedin),
+      github: clean(config.contact?.github, DEFAULT_SITE_CONFIG.contact.github),
+    },
+  };
 }
 
 export default function App() {
-  const [pathname, setPathname] = useState<string>(() =>
-    typeof window !== "undefined" ? window.location.pathname : "/"
-  );
-  const [siteConfig, setSiteConfig] = useState<SiteConfigData>(DEFAULT_SITE_CONFIG);
-  const [services, setServices] = useState<ServiceRecord[]>(DEFAULT_SERVICES);
-  const [isSyncing, setIsSyncing] = useState<boolean>(true);
-  const [selectedPrompt, setSelectedPrompt] = useState<{
-    id: number;
-    text: string;
-  } | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [services, setServices] = useState<ServiceRecord[]>(() => normalizeServices(DEFAULT_SERVICES));
+  const [siteConfig, setSiteConfig] = useState<SiteConfigData>(() => normalizeSiteConfig(DEFAULT_SITE_CONFIG));
+  const [isSyncing, setIsSyncing] = useState(true);
 
-  const loadSiteState = useCallback(async () => {
-    setIsSyncing(true);
+  const refreshPublicData = useCallback(async () => {
     try {
-      const state = await fetchPublicSiteState();
-      setSiteConfig(state.config);
-      setServices(state.services);
+      const data = await fetchPublicSiteState();
+      if (data.services.length) setServices(normalizeServices(data.services));
+      if (data.siteConfig) setSiteConfig(normalizeSiteConfig(data.siteConfig));
     } catch {
-      // Fall back gracefully to bundled defaults if Firestore is unreachable
+      // Keep bundled defaults if the API is unavailable.
     } finally {
       setIsSyncing(false);
     }
   }, []);
 
   useEffect(() => {
-    void loadSiteState();
-  }, [loadSiteState]);
+    void refreshPublicData();
+  }, [refreshPublicData]);
 
   useEffect(() => {
-    if (siteConfig.ownerName && siteConfig.tagline) {
-      document.title = `${siteConfig.ownerName} | ${siteConfig.tagline}`;
-    }
-  }, [siteConfig.ownerName, siteConfig.tagline]);
-
-  useEffect(() => {
-    const onPopState = () => {
-      setPathname(window.location.pathname);
+    if (isSyncing) return;
+    const scrollToHash = () => {
+      const id = window.location.hash.slice(1);
+      if (!id) return;
+      const target = document.getElementById(id);
+      if (!target) return;
+      const top = target.getBoundingClientRect().top + window.scrollY - 96;
+      window.scrollTo({ top: Math.max(top, 0), behavior: "auto" });
     };
-    window.addEventListener("popstate", onPopState);
-    return () => window.removeEventListener("popstate", onPopState);
-  }, []);
+    const frame = window.requestAnimationFrame(scrollToHash);
+    const timer = window.setTimeout(scrollToHash, 250);
+    window.addEventListener("hashchange", scrollToHash);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      window.removeEventListener("hashchange", scrollToHash);
+    };
+  }, [isSyncing]);
 
-  const navigateTo = (targetPath: string) => {
-    if (window.location.pathname !== targetPath) {
-      window.history.pushState({}, "", targetPath);
-      setPathname(targetPath);
-      window.scrollTo({ top: 0 });
-    }
-  };
-
-  const handleSelectService = (serviceTitle: string) => {
-    setSelectedPrompt({
-      id: Date.now(),
-      text: `أخبرني باختصار عن خدمة: ${serviceTitle}`,
-    });
-    const el = document.getElementById("assistant");
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
-  };
+  if (isAdmin) {
+    return (
+      <ErrorBoundary>
+        <AdminDashboard onExit={() => setIsAdmin(false)} onDataChanged={refreshPublicData} />
+      </ErrorBoundary>
+    );
+  }
 
   return (
-    <ErrorBoundary>
-      <MotionConfig reducedMotion="user">
-        {isAdminRoute(pathname) ? (
-          <AdminDashboard
-            onNavigateHome={() => navigateTo("/")}
-            onConfigUpdated={() => void loadSiteState()}
-          />
-        ) : (
-          <div className="min-h-screen overflow-x-clip bg-[#06122B] text-[#06122B]">
-            <Header ownerName={siteConfig.ownerName} isSyncing={isSyncing} />
-            <main>
-              <HeroSection config={siteConfig} />
-              <CapabilitiesSection
-                services={services}
-                onSelectService={handleSelectService}
-              />
-              <WorkflowSection />
-              <PersonalAiSection
-                ownerName={siteConfig.ownerName}
-                quickPrompts={[
-                  siteConfig.quickPrompt1,
-                  siteConfig.quickPrompt2,
-                  siteConfig.quickPrompt3,
-                ]}
-                externalPrompt={selectedPrompt}
-              />
-            </main>
-            <ContactFooter config={siteConfig} />
-          </div>
-        )}
-      </MotionConfig>
-    </ErrorBoundary>
+    <MotionConfig reducedMotion="user">
+      <ErrorBoundary>
+        <div className="min-h-screen bg-[#020617] font-sans text-slate-100 selection:bg-blue-500/30" aria-busy={isSyncing}>
+          <Header config={siteConfig} isSyncing={isSyncing} onOpenAdmin={() => setIsAdmin(true)} />
+          <main>
+            <HeroSection config={siteConfig} />
+            <CapabilitiesSection services={services} />
+            <PersonalAiSection config={siteConfig} />
+          </main>
+          <ContactFooter config={siteConfig} />
+        </div>
+      </ErrorBoundary>
+    </MotionConfig>
   );
 }
