@@ -12,33 +12,17 @@ import PersonalAiSection from './components/PersonalAiSection';
 import ContactFooter from './components/ContactFooter';
 import AdminDashboard from './components/AdminDashboard';
 import ErrorBoundary from './components/ErrorBoundary';
-import { getPublicSiteState } from './lib/siteService';
-import { DEFAULT_SERVICES, DEFAULT_SITE_CONFIG } from './data/defaultData';
-import type { ServiceItem, SiteConfig } from './types';
-import { normalizeWhatsappNumber } from './lib/contact';
-import { resolveAssetUrl } from './lib/assets';
-
-function normalizeConfig(config: SiteConfig): SiteConfig {
-  return {
-    ...DEFAULT_SITE_CONFIG,
-    ...config,
-    hero: {
-      ...DEFAULT_SITE_CONFIG.hero,
-      ...config.hero,
-      imageUrl: resolveAssetUrl(config.hero?.imageUrl || DEFAULT_SITE_CONFIG.hero.imageUrl),
-    },
-    contact: {
-      ...DEFAULT_SITE_CONFIG.contact,
-      ...config.contact,
-      whatsapp: normalizeWhatsappNumber(config.contact?.whatsapp) || DEFAULT_SITE_CONFIG.contact.whatsapp,
-    },
-    skills: Array.isArray(config.skills) && config.skills.length ? config.skills : DEFAULT_SITE_CONFIG.skills,
-  };
-}
+import { fetchPublicSiteState } from './lib/siteService';
+import {
+  DEFAULT_SERVICES,
+  DEFAULT_SITE_CONFIG,
+  type ServiceRecord,
+  type SiteConfigData,
+} from './data/siteData';
 
 export default function App() {
-  const [services, setServices] = useState<ServiceItem[]>(DEFAULT_SERVICES);
-  const [siteConfig, setSiteConfig] = useState<SiteConfig>(() => normalizeConfig(DEFAULT_SITE_CONFIG));
+  const [services, setServices] = useState<ServiceRecord[]>(DEFAULT_SERVICES);
+  const [siteConfig, setSiteConfig] = useState<SiteConfigData>(DEFAULT_SITE_CONFIG);
   const [isSyncing, setIsSyncing] = useState(true);
   const [view, setView] = useState<'public' | 'admin'>(() =>
     window.location.hash === '#admin' ? 'admin' : 'public',
@@ -46,9 +30,9 @@ export default function App() {
 
   const refreshPublicData = useCallback(async () => {
     try {
-      const state = await getPublicSiteState();
-      setServices(state.services.length ? state.services : DEFAULT_SERVICES);
-      setSiteConfig(normalizeConfig(state.config));
+      const state = await fetchPublicSiteState();
+      if (state.services.length) setServices(state.services);
+      setSiteConfig(state.config);
     } catch (error) {
       console.warn('Using bundled site data:', error);
     } finally {
@@ -94,11 +78,11 @@ export default function App() {
     const timeoutId = window.setTimeout(() => {
       if (isMounted) setIsSyncing(false);
     }, 800);
-    getPublicSiteState()
+    fetchPublicSiteState()
       .then((state) => {
         if (!isMounted) return;
-        setServices(state.services.length ? state.services : DEFAULT_SERVICES);
-        setSiteConfig(normalizeConfig(state.config));
+        if (state.services.length) setServices(state.services);
+        setSiteConfig(state.config);
       })
       .catch((error) => {
         console.warn('Using bundled site data:', error);
