@@ -360,7 +360,7 @@ export default function PersonalAiSection({
                         : "rounded-tl-sm border border-[#DCE5F2] bg-[#F5F8FE] text-[#06122B]"
                     }`}
                   >
-                    {msg.text || (isStreaming ? "يكتب الآن..." : "")}
+                    {msg.text.replaceAll("**","") || (isStreaming ? "يكتب الآن..." : "")}
                   </div>
                 </div>
               ))}
