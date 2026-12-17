@@ -51,3 +51,4 @@ a[href*="wa.me"]{outline:2px solid rgba(37,211,102,.55);outline-offset:2px}
 :focus-visible{outline:3px solid #38bdf8;outline-offset:3px}
 @media (max-width:767px){section[id],div[id],main[id]{scroll-margin-top:92px!important}html{scroll-padding-top:92px}nav a{padding-block:.55rem}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+a[href="#workflow"]{display:none!important}
