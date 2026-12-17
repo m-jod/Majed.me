@@ -1,0 +1,6 @@
+{
+  "name": "ماجد الحربي | برمجة وحلول رقمية",
+  "description": "الموقع التعريفي للمطور ماجد الحربي للتعريف بالخدمات البرمجية وبرامج الطلبات والتواصل المباشر.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
