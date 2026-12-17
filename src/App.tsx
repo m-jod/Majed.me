@@ -18,9 +18,9 @@ import {
   type ServiceRecord,
   type SiteConfigData,
 } from "./data/siteData";
-import { fetchPublicSiteState } from "./lib/api";
+import { fetchPublicSiteState } from "./lib/siteApi";
 import { resolveAssetUrl } from "./lib/assets";
-import { normalizeWhatsappNumber } from "./lib/whatsapp";
+import { normalizeWhatsappNumber } from "./lib/contact";
 
 function normalizeServices(services: ServiceRecord[]) {
   return services
