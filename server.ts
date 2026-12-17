@@ -314,7 +314,7 @@ function getGeminiClient(): GoogleGenAI | null {
     apiKey,
     httpOptions: {
       headers: {
-        "User-Agent": "aistudio-build",
+        status===429||"User-Agent": "aistudio-build",
       },
     },
   });
@@ -332,6 +332,8 @@ function isTransientCapacityError(err: unknown): boolean {
     status === 500 ||
     status === 502 ||
     status === 504 ||
+    status===429||
+    msg.includes("RESOURCE_EXHAUSTED")||
     msg.includes("503") ||
     msg.includes("504") ||
     msg.includes("UNAVAILABLE") ||
