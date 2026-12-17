@@ -314,7 +314,7 @@ function getGeminiClient(): GoogleGenAI | null {
     apiKey,
     httpOptions: {
       headers: {
-        status===429||"User-Agent": "aistudio-build",
+        "User-Agent": "aistudio-build",
       },
     },
   });
