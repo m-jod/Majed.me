@@ -121,7 +121,7 @@ export default function Header({
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? "إغلاق القائمة" : "فتح القائمة"}
               aria-expanded={mobileOpen}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 bg-[#0D1E45] text-white md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA]"
+              className="relative z-50 inline-flex h-11 w-11 touch-manipulation select-none items-center justify-center rounded-lg border border-white/20 bg-[#0D1E45] text-white md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA]"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -157,7 +157,7 @@ export default function Header({
             type="button"
             aria-label="إغلاق القائمة الجانبية"
             onClick={() => setMobileOpen(false)}
-            className="fixed inset-0 h-full w-full bg-[#030A18]/92 backdrop-blur-sm"
+            className="fixed inset-0 h-full w-full bg-[#030A18]/92"
           />
 
           <div className="fixed inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col border-l border-white/15 bg-[#06122B] px-5 py-4 text-white shadow-2xl">
