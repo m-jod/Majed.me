@@ -139,7 +139,7 @@ export default function Header({
             <div
               role="status"
               aria-label="جاري تحديث بيانات الموقع"
-              className="absolute inset-0 animate-pulse bg-gradient-to-l from-[#60A5FA] via-[#1D56FF] to-[#60A5FA]"
+              className="absolute inset-0 bg-gradient-to-l from-[#60A5FA] via-[#1D56FF] to-[#60A5FA]"
             />
           )}
         </div>

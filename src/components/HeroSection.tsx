@@ -33,7 +33,7 @@ export default function HeroSection({
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-32 right-1/4 h-[420px] w-[520px] rounded-full bg-[#1D56FF]/18 blur-[120px]"
+        className="pointer-events-none absolute -top-32 right-1/4 h-[420px] w-[520px] rounded-full bg-[#1D56FF]/18 hidden blur-[120px] md:block"
       />
 
       <div className="relative mx-auto max-w-6xl px-5 sm:px-8">

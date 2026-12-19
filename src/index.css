@@ -52,3 +52,4 @@ a[href*="wa.me"]{outline:2px solid rgba(37,211,102,.55);outline-offset:2px}
 @media (max-width:767px){section[id],div[id],main[id]{scroll-margin-top:92px!important}html{scroll-padding-top:92px}nav a{padding-block:.55rem}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 a[href="#workflow"]{display:none!important}
+@media (max-width:767px){html{scroll-behavior:auto!important}header{background:#081020!important;box-shadow:none!important;isolation:isolate}*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none!important;transition:none!important}main section,main section *{transform:none!important}div[class*="blur-"]{display:none!important}}
