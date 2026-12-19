@@ -41,7 +41,7 @@
   }
 }
 /* fix-2026-12-18: header, menu, anchors, touch targets */
-header{position:sticky!important;top:0!important;z-index:60!important;background:rgba(8,15,32,.94)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);pointer-events:auto!important}
+header{position:sticky!important;top:0!important;z-index:60!important;background:rgba(8,15,32,.94)!important;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:auto!important}
 header button,header a{position:relative;z-index:61;pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 header button{min-width:44px;min-height:44px}
 section[id],div[id],main[id]{scroll-margin-top:104px!important}
